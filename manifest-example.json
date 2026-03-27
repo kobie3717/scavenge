@@ -1,0 +1,53 @@
+{
+  "version": "2.0",
+  "lastUpdated": "2026-03-27",
+  "stack": [
+    "node",
+    "typescript",
+    "react",
+    "express",
+    "prisma",
+    "postgresql",
+    "redis",
+    "socket.io",
+    "vite",
+    "docker",
+    "vitest",
+    "pm2"
+  ],
+  "projects": {
+    "project-a": "Description of project A",
+    "project-b": "Description of project B",
+    "project-c": "Description of project C"
+  },
+  "interests": [
+    "authentication",
+    "real-time",
+    "payments",
+    "sessions",
+    "hooks",
+    "memory-systems",
+    "testing",
+    "monitoring",
+    "plugin-architecture",
+    "webhooks"
+  ],
+  "have": [
+    "auth-jwt",
+    "webhooks-hmac",
+    "middleware-pipeline",
+    "session-management",
+    "rate-limiting",
+    "ci-cd",
+    "docker-deploy"
+  ],
+  "gaps": [
+    "testing-patterns",
+    "monitoring-alerting",
+    "plugin-systems",
+    "caching-strategies",
+    "error-tracking",
+    "e2e-testing",
+    "load-testing"
+  ]
+}
