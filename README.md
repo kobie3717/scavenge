@@ -1,44 +1,55 @@
-# 🦀 Scavenge — Repo Intelligence Extractor
+# 🦀 Scavenge v3 — Repo Intelligence Extractor
 
 Extract valuable patterns, ideas, and code from any GitHub repo, filtered for relevance to your projects.
 
+**v3 features:** feedback loop (learns from your keep/skip decisions), cache layer (skip re-scans), multi-pass scanning (early stop on low-value repos).
+
 ## What It Does
 
+- **Multi-pass scanning** — Pass 1 reads 15 signal files, Pass 2 goes deep only in promising directories
+- **Early stop** — if 15 files yield nothing, stop immediately instead of wasting API calls
+- **Feedback loop** — tracks which findings you keep vs skip, biases future scoring
+- **Cache layer** — remembers scavenged repos by commit SHA, skips unchanged repos
 - **Smart file scoring** — ranks files by relevance, reads only what matters
 - **Monorepo detection** — automatically identifies and analyzes workspace-based repositories
 - **Auto dependency diff** — compares their stack against yours, flags new tools worth checking
 - **Manifest comparison** — filters findings against your existing capabilities and gaps
-- **Scavenge score rating** — brutally honest 1-10 assessment of value (relevance × quality × adoptability)
+- **Scavenge score rating** — brutally honest 1-10 assessment of value (relevance x quality x adoptability)
 
 ## How It Works
 
-Never clones repos. Uses GitHub API exclusively to:
+Never clones repos. Uses GitHub API exclusively:
 
-1. Fetch repository metadata and file tree
-2. Score every file using a relevance algorithm (hooks, middleware, utils get priority)
-3. Read top N files (50 standard, 100 deep mode)
-4. Extract patterns, ideas, architecture approaches, and clever code
-5. Filter against your stack manifest to identify what's new vs. what you already have
-6. Diff dependencies to find tools addressing your gaps
-7. Output concise, actionable report with grab-now items and scavenge score
+1. **Cache check** — skip if already scavenged at same commit (use `--force` to override)
+2. Fetch repository metadata and file tree (parallel)
+3. Load your manifest + past feedback (keeps/skips)
+4. **Pass 1**: Score files, read top 15 signal files, assess value
+5. **Early stop** if nothing promising → report immediately
+6. **Pass 2**: Deep scan only in directories that showed value in Pass 1
+7. Filter against manifest, diff dependencies
+8. Output concise report with grab-now items and scavenge score
+9. Save to memory with commit SHA
+10. **Feedback loop** — ask which findings to keep/skip, store for future scoring
 
 ## Usage
 
 Designed as a Claude Code slash command / skill:
 
 ```bash
-# Standard scan (reads top 50 files)
-scavenge owner/repo
+# Standard scan (multi-pass: 15 signal + up to 50 deep)
+/scavenge owner/repo
 
 # Quick recon (metadata + deps only, ~30s)
-scavenge owner/repo --quick
+/scavenge owner/repo --quick
 
-# Deep scan (reads top 100 files)
-scavenge owner/repo --deep
+# Deep scan (15 signal + up to 100 deep)
+/scavenge owner/repo --deep
 
 # Focus on specific area (boosts file scoring)
-scavenge owner/repo --focus hooks
-scavenge owner/repo --deep --focus middleware
+/scavenge owner/repo --focus hooks
+
+# Force re-scan (bypass cache)
+/scavenge owner/repo --force
 ```
 
 ## Scoring Algorithm
@@ -55,27 +66,18 @@ Files are scored based on:
 - Paths: `services/`, `routes/`, `controllers/`, `api/`, `providers/`
 - Keywords: `config`, `setup`, `init`, `factory`, `registry`
 
-**SKIP (0 points)**:
-- Tests, docs, assets, build artifacts, node_modules, workflows
-- Non-code files (.md except README/CLAUDE, .lock, .map, images, fonts, .css unless focused)
+**FEEDBACK BIAS (+/-25 points)**:
+- Patterns similar to past keeps get +25
+- Patterns similar to past skips get -25
 
 **FOCUS BONUS (+50 points)**:
 - Any file path matching `--focus KEYWORD`
 
-Top-scored files are read first. Monorepos are detected and analyzed per-workspace.
+**SKIP (0 points)**: Tests, docs, assets, build artifacts, node_modules, workflows
 
-## Features
+## Manifest
 
-- **Manifest-driven filtering** — define your stack, gaps, and interests in `/root/.openclaw/scavenge-manifest.json`
-- **Parallel API calls** — recon phase fetches metadata, file tree, README, and package.json simultaneously
-- **Dependency categorization** — automatically classifies their deps as shared, new, alternative, or irrelevant
-- **Concise output** — max 150 lines, Telegram-friendly (no markdown tables, bullet lists, bold for emphasis)
-- **Memory integration** — auto-saves findings to persistent memory with topic-key upserts
-- **Scavenge score breakdown** — relevance/10 + quality/10 + adoptability/10 averaged to 1-10 final score
-
-## Manifest Example
-
-See `manifest-example.json` for structure. Define:
+Define your context in a JSON manifest:
 
 - **stack**: Your tech stack (node, typescript, react, etc.)
 - **projects**: Your active projects with one-line descriptions
@@ -83,19 +85,29 @@ See `manifest-example.json` for structure. Define:
 - **have**: Capabilities you've already built (auth, rate-limiting, webhooks, etc.)
 - **gaps**: What you're missing (testing patterns, monitoring, plugin systems, etc.)
 
-Scavenge filters findings against this manifest to surface what's new and relevant.
+See `manifest-example.json` for full structure.
+
+## The Learning Loop
+
+Scavenge gets smarter over time:
+
+1. You scavenge a repo → findings presented
+2. You mark findings as **keep** or **skip**
+3. Decisions saved to memory (ai-iq compatible)
+4. Next scavenge loads past feedback → biases scoring
+5. Patterns you've kept before get priority; patterns you've skipped get deprioritized
 
 ## Built For
 
-**Claude Code** — designed as a reusable skill for analyzing repositories during development sessions. Drop `scavenge.md` in `/root/.claude/commands/` and call it like any slash command.
+**Claude Code** — drop `scavenge.md` in `.claude/commands/` and call it like any slash command. Integrates with [ai-iq](https://github.com/kobie3717/ai-iq) for persistent memory.
 
 ## Related Tools
 
 Built by kobie3717:
 
-- [wasp-protocol](https://github.com/kobie3717/wasp-protocol) — WhatsApp Session Protocol (npm: wasp-protocol)
-- [baileys-antiban](https://github.com/kobie3717/baileys-antiban) — Anti-ban utilities for Baileys (25⭐)
 - [ai-iq](https://github.com/kobie3717/ai-iq) — SQLite-backed persistent memory for AI agents
+- [wasp-protocol](https://github.com/kobie3717/wasp-protocol) — WhatsApp Session Protocol
+- [baileys-antiban](https://github.com/kobie3717/baileys-antiban) — Anti-ban utilities for Baileys
 - [softycomp-node](https://github.com/kobie3717/softycomp-node) — First unofficial Node.js SDK for SoftyComp
 - [paybridge](https://github.com/kobie3717/paybridge) — Unified payment gateway abstraction
 
