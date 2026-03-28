@@ -1,8 +1,8 @@
-# 🦀 Scavenge v3 — Repo Intelligence Extractor
+# 🦀 Scavenge v4 — Repo Intelligence Extractor
 
 Extract valuable patterns, ideas, and code from any GitHub repo, filtered for relevance to your projects.
 
-**v3 features:** feedback loop (learns from your keep/skip decisions), cache layer (skip re-scans), multi-pass scanning (early stop on low-value repos).
+**v4 features:** feedback loop (learns from your keep/skip decisions), cache layer (skip re-scans), multi-pass scanning (early stop on low-value repos), feedback reasons, normalized pattern tags, novelty detection, cumulative metrics.
 
 ## What It Does
 
@@ -66,7 +66,7 @@ Files are scored based on:
 - Paths: `services/`, `routes/`, `controllers/`, `api/`, `providers/`
 - Keywords: `config`, `setup`, `init`, `factory`, `registry`
 
-**FEEDBACK BIAS (+/-25 points)**:
+**FEEDBACK BIAS (+/-25 points, matched on normalized tags)**:
 - Patterns similar to past keeps get +25
 - Patterns similar to past skips get -25
 
