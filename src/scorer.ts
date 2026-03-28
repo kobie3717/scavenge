@@ -17,6 +17,9 @@ const HIGH_PRIORITY_PATHS = [
   'helpers/',
   'lib/',
   'core/',
+  '.claude/hooks/',
+  '.git/hooks/',
+  'scripts/',
 ];
 
 // High priority filename keywords (+100 points)
@@ -34,6 +37,9 @@ const HIGH_PRIORITY_KEYWORDS = [
   'scheduler',
   'rate-limit',
   'anti-ban',
+  'agent',
+  'subagent',
+  'skill',
 ];
 
 // Medium priority paths (+50 points)
@@ -63,6 +69,10 @@ const SPECIAL_FILES = [
   'tsconfig.json',
   'CLAUDE.md',
   '.claude/settings.json',
+  'agents.json',
+  'agents.yaml',
+  'skills.json',
+  'skills.yaml',
 ];
 
 // Entry points in src/ root (+100 points)

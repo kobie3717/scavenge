@@ -57,34 +57,48 @@ export function searchFindings(query: string): Finding[] {
 
 /**
  * Check if similar finding already exists (novelty check)
- * Returns true if NOT novel (i.e., similar finding exists)
+ * Returns true if the finding IS novel (no close match exists)
  */
-export function checkNovelty(tag: NormalizedTag, description: string): boolean {
+export function checkNovelty(tag: NormalizedTag, description: string, name?: string): boolean {
   const db = getDb();
 
-  // Extract key terms from description (simple word splitting)
+  // Strategy 1: Exact name match within same tag = definitely not novel
+  if (name) {
+    const exactMatch = db.prepare(`
+      SELECT COUNT(*) as count FROM findings
+      WHERE tag = ? AND LOWER(name) = LOWER(?)
+    `).get(tag, name) as any;
+    if (exactMatch.count > 0) return false;
+  }
+
+  // Strategy 2: FTS with AND (not OR) — require ALL key terms to match
   const terms = description
     .toLowerCase()
     .replace(/[^\w\s]/g, ' ')
     .split(/\s+/)
-    .filter(w => w.length > 3)
-    .slice(0, 5)
-    .join(' OR ');
+    .filter(w => w.length > 4)  // longer words = more specific
+    .slice(0, 4);
 
-  if (!terms) {
-    return true; // Novel by default if no terms
+  if (terms.length < 2) {
+    return true; // Too few terms to judge, assume novel
   }
 
-  // Search for findings with same tag and similar description
-  const row = db.prepare(`
-    SELECT COUNT(*) as count
-    FROM findings f
-    JOIN findings_fts fts ON f.id = fts.rowid
-    WHERE f.tag = ? AND findings_fts MATCH ?
-  `).get(tag, terms) as any;
+  // Use AND instead of OR — ALL terms must be present
+  const ftsQuery = terms.join(' AND ');
 
-  // If we find 1+ matches, it's NOT novel
-  return row.count === 0;
+  try {
+    const row = db.prepare(`
+      SELECT COUNT(*) as count
+      FROM findings f
+      JOIN findings_fts fts ON f.id = fts.rowid
+      WHERE f.tag = ? AND findings_fts MATCH ?
+    `).get(tag, ftsQuery) as any;
+
+    return row.count === 0; // Novel if zero matches
+  } catch {
+    // FTS query error — assume novel
+    return true;
+  }
 }
 
 /**

@@ -180,9 +180,7 @@ export async function scanRepo(
 
   // Step 9: Novelty check (filter out duplicates)
   const novelFindings = pass1Findings.filter((f) => {
-    // Extract key phrase from name (first 3 words)
-    const keyPhrase = f.name.split(' ').slice(0, 3).join(' ');
-    return checkNovelty(f.tag, keyPhrase);
+    return checkNovelty(f.tag, f.description || f.name, f.name);
   });
 
   const noveltyRatio = pass1Findings.length > 0 ? novelFindings.length / pass1Findings.length : 0;
@@ -246,8 +244,7 @@ export async function scanRepo(
 
   // Step 11: Combine + filter for novelty
   const allFindings = [...novelFindings, ...pass2Findings].filter((f) => {
-    const keyPhrase = f.name.split(' ').slice(0, 3).join(' ');
-    return checkNovelty(f.tag, keyPhrase);
+    return checkNovelty(f.tag, f.description || f.name, f.name);
   });
 
   // Step 12: Dependency diff
