@@ -11,6 +11,7 @@ import { printReport } from './reporter.js';
 import { showMetrics } from './memory/metrics.js';
 import { saveFeedback, getRecentFeedback } from './memory/feedback.js';
 import { incrementMetric } from './memory/metrics.js';
+import { hunt, huntSearch, printHuntSummary } from './hunt.js';
 import type { ScanMode, ScanResult } from './types.js';
 
 const program = new Command();
@@ -116,6 +117,65 @@ program
       }
       console.log(`   Date: ${fb.createdAt}`);
       console.log();
+    }
+  });
+
+/**
+ * Hunt command - scan multiple repos from a treasure map
+ */
+program
+  .command('hunt')
+  .description('Scan multiple repos from hunt-list.txt or GitHub search')
+  .option('-l, --list <path>', 'Path to hunt list file', './hunt-list.txt')
+  .option('-t, --tiers <tiers>', 'Tiers to scan (e.g., "1,2" for tier 1+2 only)')
+  .option('-c, --category <category>', 'Filter by category (competitor, claude, baileys, etc)')
+  .option('--limit <n>', 'Max repos to scan', (val) => parseInt(val, 10))
+  .option('-d, --deep', 'Deep mode per repo')
+  .option('-q, --quick', 'Quick mode per repo')
+  .option('--force', 'Bypass cache for all repos')
+  .option('--delay <ms>', 'Delay between scans in milliseconds', (val) => parseInt(val, 10), 5000)
+  .option('-m, --manifest <path>', 'Path to manifest.json', process.env.SCAVENGE_MANIFEST || './manifest.json')
+  .option('-s, --search <query>', 'Search GitHub repos instead of using hunt list')
+  .option('--min-stars <n>', 'Minimum stars for search results', (val) => parseInt(val, 10), 100)
+  .option('--language <lang>', 'Filter search by language')
+  .action(async (options) => {
+    try {
+      // Determine mode
+      const mode: ScanMode = options.quick ? 'quick' : options.deep ? 'deep' : 'standard';
+
+      // Search mode vs list mode
+      if (options.search) {
+        // GitHub search mode
+        const result = await huntSearch({
+          query: options.search,
+          minStars: options.minStars,
+          limit: options.limit,
+          language: options.language,
+          mode,
+          force: options.force,
+          manifestPath: options.manifest,
+          delayMs: options.delay,
+        });
+
+        printHuntSummary(result);
+      } else {
+        // Hunt list mode
+        const result = await hunt({
+          listFile: options.list,
+          tiers: options.tiers ? options.tiers.split(',').map((t: string) => parseInt(t.trim(), 10)) : undefined,
+          categories: options.category ? options.category.split(',').map((c: string) => c.trim()) : undefined,
+          limit: options.limit,
+          mode,
+          force: options.force,
+          manifestPath: options.manifest,
+          delayMs: options.delay,
+        });
+
+        printHuntSummary(result);
+      }
+    } catch (error: any) {
+      console.error('Error:', error.message);
+      process.exit(1);
     }
   });
 

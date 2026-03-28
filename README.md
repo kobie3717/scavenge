@@ -52,6 +52,80 @@ Designed as a Claude Code slash command / skill:
 /scavenge owner/repo --force
 ```
 
+## Hunt Mode — Scan Multiple Repos
+
+Hunt mode allows you to scavenge multiple repositories in a single session, perfect for competitive analysis or exploring a curated list of similar projects.
+
+### Using a Hunt List
+
+Create a `hunt-list.txt` file with repos to scan:
+
+```
+# TIER 1: Must Scavenge (direct competitors + high-value)
+owner/repo | 7667 | competitor | Why this repo matters
+another/repo | 3238 | category | Brief description
+
+# TIER 2: High potential
+...
+```
+
+Then run:
+
+```bash
+# Scan all repos from hunt-list.txt
+scavenge hunt --list hunt-list.txt
+
+# Filter by tier (e.g., tier 1 only)
+scavenge hunt --tiers 1 --quick
+
+# Filter by category and limit results
+scavenge hunt --category competitor,claude --limit 5 --deep
+
+# Force re-scan all (bypass cache)
+scavenge hunt --force --delay 3000
+```
+
+### Search Mode
+
+Search GitHub and scan matching repos on the fly:
+
+```bash
+# Search and scan repos matching query
+scavenge hunt --search "whatsapp api typescript" --limit 10 --quick
+
+# Filter by minimum stars and language
+scavenge hunt --search "payment gateway" --min-stars 500 --language typescript
+```
+
+### Hunt Options
+
+- `--list <path>` — Path to hunt list file (default: ./hunt-list.txt)
+- `--tiers <tiers>` — Filter by tiers (e.g., "1,2" for tier 1+2 only)
+- `--category <cat>` — Filter by category (competitor, claude, baileys, etc.)
+- `--limit <n>` — Max repos to scan
+- `-q, --quick` — Quick mode per repo (metadata + deps only)
+- `-d, --deep` — Deep mode per repo (up to 100 files)
+- `--force` — Bypass cache for all repos
+- `--delay <ms>` — Delay between scans in milliseconds (default: 5000)
+- `--search <query>` — Search GitHub instead of using hunt list
+- `--min-stars <n>` — Minimum stars for search results (default: 100)
+- `--language <lang>` — Filter search by language
+
+### Hunt Results
+
+After completion, you get:
+
+- **Summary stats** — repos scanned, cached hits, errors, duration
+- **Top repos** — ranked by scavenge score (relevance × quality × adoptability)
+- **Best findings** — aggregated GRAB NOW and INTERESTING findings across all repos
+- **Full session** — saved to `~/.scavenge/hunts/YYYY-MM-DD-HHmm.json`
+
+Perfect for:
+- Competitive analysis (scan all competitors at once)
+- Stack research (find best implementations of a pattern)
+- Discovery (explore related repos in a domain)
+- Trend spotting (compare approaches across projects)
+
 ## Scoring Algorithm
 
 Files are scored based on:

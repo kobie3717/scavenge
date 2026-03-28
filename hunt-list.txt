@@ -1,0 +1,35 @@
+# Scavenge Treasure Hunt — Compiled 2026-03-28
+# Format: owner/repo | stars | category | why
+
+# TIER 1: Must Scavenge (direct competitors + high-value)
+EvolutionAPI/evolution-api | 7667 | competitor | Direct WaSP competitor, TS, n8n/RabbitMQ/Chatwoot
+wppconnect-team/wppconnect | 3238 | competitor | Alt WA library, puppeteer, 3yr mature
+hesreallyhim/awesome-claude-code | 33609 | claude | Skills/hooks goldmine, 33k stars
+diet103/claude-code-infrastructure-showcase | 9364 | claude | Hook + agent architecture patterns
+juicycleff/ultimate-backend | 2898 | architecture | Multi-tenant SaaS, CQRS, event sourcing, NestJS
+
+# TIER 2: High potential
+ChrisWiles/claude-code-showcase | 5601 | claude | Hooks, skills, agents, GH Actions
+davepoon/buildwithclaude | 2654 | claude | Plugin marketplace, skill registry
+CloudAI-X/claude-workflow-v2 | 1306 | claude | Workflow plugin patterns
+ookamiiixd/baileys-api | 463 | baileys | REST API on Baileys, multi-session TS
+jeankassio/ZapToBox-Whatsapp-Api | 137 | baileys | Fresh Nov 2025, Baileys REST, webhooks
+
+# TIER 3: Niche value
+gommzystudio/device-activity-tracker | 4821 | security | Baileys exploit, timing attacks
+EvolutionAPI/evolution-go | 106 | competitor | Go rewrite, shows evolution direction
+jarrodwatts/claude-code-config | 1000 | claude | Personal setup, practical patterns
+sangrokjung/claude-forge | 611 | claude | Plugin framework, oh-my-zsh inspired
+COS301-SE-2025/StockFellow | 7 | stokvel | SA stokvel platform, iStokvel ideas
+
+# TIER 4: Broader patterns
+rohitg00/awesome-claude-code-toolkit | 935 | claude | 135 agents, 35 skills, 42 commands
+fcakyon/claude-codex-settings | 548 | claude | Battle-tested personal config
+TheDecipherist/claude-code-mastery | 475 | claude | Complete guide, CLAUDE.md patterns
+arugaz/whatsapp-bot | 704 | baileys | Multi-device, fastify, i18n
+fawwaz37/whatsapp-gateway | 293 | baileys | Express+Sequelize gateway
+jlucaso1/whatsapp-rust | 502 | competitor | Rust WA client based on whatsmeow+baileys
+salman0ansari/whatsapp-api-nodejs | 1344 | baileys | RESTful WA API, multi-device
+EvolutionAPI/evolution-api-lite | 302 | competitor | Lite version, simpler patterns
+lyfe00011/whatsapp-bot | 1133 | baileys | Popular WA bot, 5.6k forks
+caioagiani/whatsapp-bot | 332 | baileys | WA Web bot, puppeteer patterns

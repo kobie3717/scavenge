@@ -216,3 +216,48 @@ export async function getPackageJson(
     return null;
   }
 }
+
+/**
+ * Search GitHub repos matching query
+ */
+export async function searchRepos(
+  query: string,
+  options?: { minStars?: number; limit?: number; language?: string }
+): Promise<Array<{ owner: string; repo: string; stars: number; description: string; language: string }>> {
+  const octokit = createClient();
+  const minStars = options?.minStars ?? 100;
+  const limit = options?.limit ?? 10;
+
+  try {
+    // Build search query with filters
+    let searchQuery = query;
+    if (minStars > 0) {
+      searchQuery += ` stars:>=${minStars}`;
+    }
+    if (options?.language) {
+      searchQuery += ` language:${options.language}`;
+    }
+
+    const { data } = await octokit.search.repos({
+      q: searchQuery,
+      sort: 'stars',
+      order: 'desc',
+      per_page: Math.min(limit, 100), // GitHub API max is 100
+    });
+
+    return data.items.slice(0, limit)
+      .filter(item => item.owner) // Filter out items with null owner
+      .map(item => ({
+        owner: item.owner!.login,
+        repo: item.name,
+        stars: item.stargazers_count,
+        description: item.description || '',
+        language: item.language || 'unknown',
+      }));
+  } catch (error: any) {
+    if (error.status === 403 && error.message.includes('rate limit')) {
+      throw new Error('GitHub API rate limit exceeded. Try again later or set GITHUB_TOKEN.');
+    }
+    throw new Error(`GitHub search failed: ${error.message}`);
+  }
+}
